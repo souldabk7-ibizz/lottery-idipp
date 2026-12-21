@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EMD Lucky Draw</title>
+<title>EMD Gift Matching</title>
 <style>
 /* EMD CI: green 007D42, grey 8A8D8C, deep teal 336666, teal 52A6A4. Copper = motor windings, used as the accent. */
 :root{
@@ -42,8 +42,6 @@ h2{font-size:1.15rem;color:var(--deep);margin-bottom:.7rem}
 #people label:has(:checked:not(:disabled)) input{accent-color:var(--copper)}
 #people label:has(:disabled){cursor:not-allowed}
 #people .done{background:var(--soft);color:var(--ink2);font-weight:400}
-#people label{cursor:default}
-#people .won{background:#fff6e5;border-color:#f2c14e;color:var(--ink);font-weight:700}
 #people .done span::after{content:attr(data-done);display:block;font-size:.8rem;line-height:1.2;color:var(--green)}
 
 .stage{background:var(--deep);color:var(--white);display:flex;flex-direction:column;align-items:center;gap:.6rem}
@@ -242,35 +240,36 @@ body.xmas{--deep:#12533c;--teal:#b01e2b;--copper:#f2c14e;--copper-soft:#fbe3a2;-
 </div>
 
 <script>
-// ---------- Data: edit names and prizes here (then press Reset, saved results refer to list positions) ----------
-// Each spin draws one participant from the wheel; prize n goes to the n-th winner.
-const PRIZES = [['รางวัลที่ 1',1000],['รางวัลที่ 2',1000]];
+// ---------- Data: edit names here (then press Reset, saved results refer to list positions) ----------
+const PROVIDERS = [
+  ['คุณตั๊ก','GMTX Company'],['คุณบัวหลวง','Tera International'],['คุณเตย','Worldair'],
+  ['คุณแม็ก','ALL INTER GLOBAL'],['คุณแท็บ','T.M.C.'],['พี่จุ๋ม','พลูโตเทต'],
+  ['คุณโต','Innomotic'],['คุณสิทธิชัย','บ.เทพอินทร์'],['คุณ Kamol','บจก.ฟาสเทค'],
+  ['K. K. Nawapit','ชาญสิน'],['K. Pear','UNICORN GLOBAL'],['คุณวา','AWOT GLOBAL'],
+];
 const EMPLOYEES = ['พี่เอก','พี่มิ้น','พี่ต้า','พี่ออย','พี่แบงค์','พี่ปิ๊ง','พี่อัญ','น้องแนท','น้องฟ้า','น้องแนน','น้องตั้ว','น้องติณ'];
 
-const baht = n => n.toLocaleString('en-US');
 const TEXT = {
-  th:{title:'วงล้อจับรางวัล',people:'รายชื่อผู้เข้าร่วม',report:'สรุปผลการจับรางวัล',reset:'เริ่มใหม่',spin:'หมุน',
-    leftPeople:'ผู้เข้าร่วมที่เหลือ',leftGifts:'รางวัลที่เหลือ',xlsx:'บันทึก Excel',pdf:'บันทึก PDF',
-    cols:['ลำดับ','รางวัล','ชื่อผู้โชคดี','จำนวนเงิน (บาท)'],pick:'พร้อมจับ',pickBig:p=>`กดหมุนเพื่อจับ${p}`,spinning:'กำลังจับ',
-    gets:'ได้รับ',amount:n=>`เงินรางวัล ${baht(n)} บาท`,next:'จับรางวัลถัดไป',finish:'ดูสรุปผล',allDone:'จับรางวัลครบแล้ว',doneBig:'จับรางวัลครบแล้ว',doneSmall:'เสร็จสิ้น',
-    askTitle:'เริ่มจับรางวัลใหม่ทั้งหมด?',askP:n=>`ผลที่จับแล้ว ${n} รางวัลจะถูกลบ และเรียกคืนไม่ได้`,cancel:'ยกเลิก',resetYes:'ลบผลและเริ่มใหม่',
-    date:'วันที่',count:'จับแล้ว',noSave:'เบราว์เซอร์นี้บันทึกผลอัตโนมัติไม่ได้ อย่า refresh หน้านี้ก่อนบันทึก Excel หรือ PDF',wheel:'วงล้อรายชื่อผู้เข้าร่วมที่ยังไม่ได้รางวัล',hello:y=>`สุขสันต์วันคริสต์มาส และสวัสดีปีใหม่ ${y+543}`,theme:['ธีม: EMD','ธีม: เทศกาล'],fx:['เอฟเฟกต์: เปิด','เอฟเฟกต์: ปิด'],other:'English',
-    prize:i=>`รางวัลที่ ${i+1}`},
-  en:{title:'Lucky draw wheel',people:'Participants',report:'Lucky Draw Summary Report',reset:'Reset',spin:'Spin',
-    leftPeople:'Participants left',leftGifts:'Prizes left',xlsx:'Export Excel',pdf:'Export PDF',
-    cols:['No.','Prize','Winner','Amount (THB)'],pick:'Ready',pickBig:p=>`Spin to draw ${p}`,spinning:'Drawing',
-    gets:'wins',amount:n=>`${baht(n)} baht`,next:'Draw next prize',finish:'View the report',allDone:'All prizes have been drawn',doneBig:'All prizes drawn',doneSmall:'Complete',
-    askTitle:'Restart the entire draw?',askP:n=>`This deletes ${n} drawn prize${n===1?'':'s'} and cannot be undone.`,cancel:'Cancel',resetYes:'Delete and restart',
-    date:'Date',count:'Drawn',noSave:'This browser cannot save results automatically. Do not refresh before exporting to Excel or PDF.',wheel:'Wheel of participants who have not won yet',hello:y=>`Merry Christmas and Happy New Year ${y}`,theme:['Theme: EMD','Theme: festive'],fx:['Effects: on','Effects: off'],other:'ภาษาไทย',
-    prize:i=>`Prize ${i+1}`}
+  th:{title:'วงล้อจับคู่ของขวัญ',people:'รายชื่อพนักงาน',report:'สรุปผลการจับของขวัญ',reset:'เริ่มใหม่',spin:'หมุน',
+    leftPeople:'พนักงานที่เหลือ',leftGifts:'ของขวัญที่เหลือ',xlsx:'บันทึก Excel',pdf:'บันทึก PDF',
+    cols:['ลำดับ','ชื่อพนักงาน','ผู้ให้ของขวัญ','ชื่อบริษัท'],pick:'เริ่มต้น',pickBig:'เลือกพนักงาน 1 คน',ready:'ผู้รับของขวัญ',spinning:'กำลังหมุนให้',
+    gets:'ได้รับของขวัญจาก',next:'คนต่อไป',finish:'ดูสรุปผล',allDone:'จับของขวัญครบทุกคนแล้ว',doneBig:'จับครบทุกคนแล้ว',doneSmall:'เสร็จสิ้น',
+    askTitle:'เริ่มจับของขวัญใหม่ทั้งหมด?',askP:n=>`ผลที่จับแล้ว ${n} คู่จะถูกลบ และเรียกคืนไม่ได้`,cancel:'ยกเลิก',resetYes:'ลบผลและเริ่มใหม่',
+    date:'วันที่',count:'จับแล้ว',noSave:'เบราว์เซอร์นี้บันทึกผลอัตโนมัติไม่ได้ อย่า refresh หน้านี้ก่อนบันทึก Excel หรือ PDF',wheel:'วงล้อผู้ให้ของขวัญที่เหลืออยู่',hello:y=>`สุขสันต์วันคริสต์มาส และสวัสดีปีใหม่ ${y+543}`,theme:['ธีม: EMD','ธีม: เทศกาล'],fx:['เอฟเฟกต์: เปิด','เอฟเฟกต์: ปิด'],other:'English'},
+  en:{title:'Gift matching wheel',people:'Employees',report:'Gift Matching Summary Report',reset:'Reset',spin:'Spin',
+    leftPeople:'Employees left',leftGifts:'Gifts left',xlsx:'Export Excel',pdf:'Export PDF',
+    cols:['No.','Employee Name','Gift Provider','Company Name'],pick:'To begin',pickBig:'Select one employee',ready:'Gift goes to',spinning:'Spinning for',
+    gets:'receives a gift from',next:'Next employee',finish:'View the report',allDone:'Everyone has been matched',doneBig:'Everyone is matched',doneSmall:'Complete',
+    askTitle:'Restart the entire draw?',askP:n=>`This deletes ${n} saved match${n===1?'':'es'} and cannot be undone.`,cancel:'Cancel',resetYes:'Delete and restart',
+    date:'Date',count:'Matched',noSave:'This browser cannot save results automatically. Do not refresh before exporting to Excel or PDF.',wheel:'Wheel of remaining gift providers',hello:y=>`Merry Christmas and Happy New Year ${y}`,theme:['Theme: EMD','Theme: festive'],fx:['Effects: on','Effects: off'],other:'ภาษาไทย'}
 };
 
 // ---------- State ----------
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const KEY = 'emd-lucky-draw-v1', LANG = 'emd-gift-lang', FX = 'emd-gift-calm', THEME = 'emd-gift-theme';
-let matches = [];          // winner employee indices in draw order; matches[n] won PRIZES[n]
-let spinning = false, rot = 0, lang = 'th', fresh = false;
+const KEY = 'emd-gift-draw-v1', LANG = 'emd-gift-lang', FX = 'emd-gift-calm', THEME = 'emd-gift-theme';
+let matches = [];          // [employeeIndex, providerIndex] in draw order
+let selected = null, spinning = false, rot = 0, lang = 'th', fresh = false;
 // Effects stay on even if the OS asks for less motion: event PCs often have Windows animations off. The header button turns them off.
 let calm = false, xmas = true;
 const t = () => TEXT[lang];
@@ -281,8 +280,8 @@ function load(){
     lang = localStorage.getItem(LANG) === 'en' ? 'en' : 'th';
     calm = localStorage.getItem(FX) === '1';
     xmas = localStorage.getItem(THEME) !== 'emd';
-    for(const e of JSON.parse(localStorage.getItem(KEY) || '[]'))
-      if(EMPLOYEES[e] && !clean.includes(e) && clean.length<PRIZES.length) clean.push(e);
+    for(const [e,p] of JSON.parse(localStorage.getItem(KEY) || '[]'))
+      if(EMPLOYEES[e] && PROVIDERS[p] && !clean.some(m => m[0]===e || m[1]===p)) clean.push([e,p]);
   }catch{}
   return clean;
 }
@@ -290,8 +289,7 @@ function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(matches)); $('warn').hidden = true; }
   catch{ $('warn').hidden = false; }
 }
-const remaining = list => EMPLOYEES.map((_,i) => i).filter(i => !list.includes(i));
-const prizeName = i => t().prize(i);
+const remaining = list => PROVIDERS.map((_,i) => i).filter(i => !list.some(m => m[1]===i));
 
 // Uniform integer in [0,n): rejection sampling removes modulo bias.
 function randomInt(n){
@@ -313,7 +311,7 @@ function drawWheel(ids){
     const f = FILL[n>1 && i===n-1 && i%4===0 ? 1 : i%4], ink = WHITE_TEXT.includes(f) ? '#fff' : '#20242e', a = i*step;
     const shape = n===1 ? `<circle r="395" fill="${f}"/>`
       : `<path d="M0 0L${polar(395,a)}A395 395 0 ${step>180?1:0} 1 ${polar(395,a+step)}Z" fill="${f}" stroke="#fff" stroke-width="4"/>`;
-    return `${shape}<g transform="rotate(${a+step/2})" fill="${ink}" text-anchor="end"><text x="350" y="12" font-size="${n>8?36:44}" font-weight="700">${esc(EMPLOYEES[id])}</text></g>`;
+    return `${shape}<g transform="rotate(${a+step/2})" fill="${ink}" text-anchor="end"><text x="344" y="-5" font-size="34" font-weight="700">${esc(PROVIDERS[id][0])}</text><text x="344" y="25" font-size="23">${esc(PROVIDERS[id][1])}</text></g>`;
   }).join('');
 }
 // The copper windings light up like a rotating magnetic field that pulls the rotor round.
@@ -325,11 +323,12 @@ function turn(deg, kick=0){
 }
 
 function spin(){
+  if(spinning || selected===null || matches.some(m => m[0]===selected)) return;
   const ids = remaining(matches);
-  if(spinning || matches.length>=PRIZES.length || !ids.length) return;
-  const win = randomInt(ids.length), emp = ids[win], prize = matches.length, step = 360/ids.length;
+  if(!ids.length) return;
+  const win = randomInt(ids.length), emp = selected, prov = ids[win], step = 360/ids.length;
   // Result is fixed and saved before the animation, so a refresh mid-spin cannot lose or re-roll it.
-  matches.push(emp); save();
+  matches.push([emp,prov]); save();
   spinning = true; fresh = false; render();
 
   const from = rot%360, jitter = (Math.random()-.5)*Math.min(step,40)*.7;   // cosmetic only
@@ -338,8 +337,8 @@ function spin(){
   let ended = false;
   const finish = () => {
     if(ended) return;
-    ended = true; turn(to); spinning = false; fresh = true;
-    announce(emp,prize); render();
+    ended = true; turn(to); spinning = false; selected = null; fresh = true;
+    announce(emp,prov); render();
   };
   const frame = now => {
     if(ended) return;
@@ -353,10 +352,10 @@ function spin(){
 }
 
 // ---------- Announcement ----------
-function announce(emp,prize){
-  const all = matches.length===PRIZES.length;
+function announce(emp,prov){
+  const all = matches.length===EMPLOYEES.length;
   $('wEmp').textContent = EMPLOYEES[emp];
-  $('wProv').textContent = prizeName(prize); $('wCo').textContent = t().amount(PRIZES[prize][1]);
+  [$('wProv').textContent,$('wCo').textContent] = PROVIDERS[prov];
   $('wAll').hidden = !all;
   $('next').textContent = all ? t().finish : t().next;
   $('win').showModal(); $('next').focus();
@@ -416,10 +415,10 @@ function snow(){
 }
 
 // ---------- Rendering ----------
-const rowsOf = list => list.map((e,i) => [i+1,prizeName(i),EMPLOYEES[e],PRIZES[i][1]]);
+const rowsOf = list => list.map(([e,p],i) => [i+1,EMPLOYEES[e],...PROVIDERS[p]]);
 function render(){
   // While spinning, the pair being drawn stays hidden and its provider stays on the wheel.
-  const x = t(), shown = spinning ? matches.slice(0,-1) : matches, left = PRIZES.length-shown.length;
+  const x = t(), shown = spinning ? matches.slice(0,-1) : matches, left = EMPLOYEES.length-shown.length;
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = x[el.dataset.t]);
   document.querySelectorAll('.cols').forEach(h => h.innerHTML = `<tr>${x.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`);
@@ -433,29 +432,29 @@ function render(){
   snow();
 
   $('people').innerHTML = EMPLOYEES.map((name,i) => {
-    const p = shown.indexOf(i);
-    return `<li><label class="${p>=0?'done won':''}"><span ${p>=0?`data-done="${esc(prizeName(p)+' · '+baht(PRIZES[p][1])+(lang==='th'?' บาท':' THB'))}"`:''}>${p>=0?'🏆 ':''}${esc(name)}</span></label></li>`;
+    const m = shown.find(m => m[0]===i);
+    return `<li><label class="${m?'done':''}"><input type="checkbox" data-i="${i}" ${m||selected===i?'checked':''} ${m||spinning?'disabled':''}><span ${m?`data-done="${esc(PROVIDERS[m[1]][1])}"`:''}>${esc(name)}</span></label></li>`;
   }).join('');
 
-  const [small,big] = spinning ? [x.spinning,prizeName(shown.length)] : !left ? [x.doneSmall,x.doneBig]
-    : [x.pick,x.pickBig(prizeName(shown.length))];
+  const [small,big] = spinning ? [x.spinning,EMPLOYEES[selected]] : !left ? [x.doneSmall,x.doneBig]
+    : selected!==null ? [x.ready,EMPLOYEES[selected]] : [x.pick,x.pickBig];
   $('now').children[0].textContent = small; $('now').children[1].textContent = big;
-  $('nEmp').textContent = EMPLOYEES.length-shown.length; $('nGift').textContent = left;
+  $('nEmp').textContent = left; $('nGift').textContent = PROVIDERS.length-shown.length;
 
   // The winning slice stays under the pointer until the announcement is closed.
   if(!$('win').open) drawWheel(remaining(shown));
 
   const data = rowsOf(shown), cells = r => r.map(v => `<td>${esc(v)}</td>`).join('');
-  $('rows').innerHTML = PRIZES.map((_,i) => `<tr class="${fresh&&i===data.length-1?'new':''}">${cells(data[i]||[i+1,prizeName(i),'',PRIZES[i][1]])}</tr>`).join('');
+  $('rows').innerHTML = EMPLOYEES.map((_,i) => `<tr class="${fresh&&i===data.length-1?'new':''}">${cells(data[i]||[i+1,'','',''])}</tr>`).join('');
   $('paperRows').innerHTML = data.map(r => `<tr>${cells(r)}</tr>`).join('');
   $('meta').textContent = meta(shown.length);
 
-  $('spin').disabled = spinning || !left;
+  $('spin').disabled = spinning || selected===null;
   $('reset').disabled = spinning || !matches.length;
   $('xlsx').disabled = $('pdf').disabled = spinning || !matches.length;
 }
-const meta = n => `${t().date}: ${new Date().toLocaleDateString(lang==='th'?'th-TH':'en-GB',{dateStyle:'long'})}  |  ${t().count}: ${n}/${PRIZES.length}`;
-const fileName = () => { const d = new Date(), z = v => String(v).padStart(2,'0'); return `EMD-Lucky-Draw-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
+const meta = n => `${t().date}: ${new Date().toLocaleDateString(lang==='th'?'th-TH':'en-GB',{dateStyle:'long'})}  |  ${t().count}: ${n}/${EMPLOYEES.length}`;
+const fileName = () => { const d = new Date(), z = v => String(v).padStart(2,'0'); return `EMD-Gift-Matching-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
 
 // ---------- Excel: minimal .xlsx writer (no library, works offline) ----------
 function crc32(b){ let c = ~0; for(const v of b){ c ^= v; for(let k=0;k<8;k++) c = c>>>1 ^ (c&1 ? 0xEDB88320 : 0); } return ~c>>>0; }
@@ -489,7 +488,7 @@ function workbook(){
   return zip({
     '[Content_Types].xml':`${H}<Types xmlns="${P}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${C}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${C}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${C}.styles+xml"/></Types>`,
     '_rels/.rels':`${H}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-    'xl/workbook.xml':`${H}<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="Lucky Draw" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/workbook.xml':`${H}<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="Gift Matching" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     'xl/_rels/workbook.xml.rels':`${H}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`,
     'xl/styles.xml':`${H}<styleSheet xmlns="${M}"><fonts count="4">${font(11,'20242E')}${font(16,'336666',1)}${font(10,'4A4E55')}${font(11,'FFFFFF',1)}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF336666"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/></border><border>${edge}</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">${xf(0,0,0)}${xf(1,0,0)}${xf(2,0,0)}${xf(3,2,1,1)}${xf(0,0,1)}${xf(0,0,1,1)}</cellXfs></styleSheet>`,
     'xl/worksheets/sheet1.xml':`${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:D${end}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="9" customWidth="1"/><col min="2" max="3" width="24" customWidth="1"/><col min="4" max="4" width="30" customWidth="1"/></cols><sheetData>${row(1,['ENSYS Motors & Drives Co., Ltd.'],2,18)}${row(2,[t().report],1,28)}${row(3,[meta(matches.length)],2,18)}${row(5,t().cols,3,24)}${data.map((r,i) => row(6+i,r,4,22)).join('')}</sheetData><pageMargins left="0.6" right="0.6" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" fitToHeight="0"/></worksheet>`
@@ -498,23 +497,28 @@ function workbook(){
 
 // ---------- Events ----------
 const show = s => { if(innerWidth<720) document.querySelector(s).scrollIntoView({behavior:'smooth'}); };
-
+$('people').onchange = e => {
+  const i = +e.target.dataset.i;
+  selected = e.target.checked ? i : null; fresh = false; render();
+  $('people').querySelector(`[data-i="${i}"]`).focus({preventScroll:true});
+  if(selected!==null) show('.stage');
+};
 $('spin').onclick = spin;
 $('next').onclick = () => $('win').close();
-$('win').onclose = () => { render(); show(matches.length===PRIZES.length ? '.report' : '.stage'); };
+$('win').onclose = () => { render(); show(matches.length===EMPLOYEES.length ? '.report' : '.people'); };
 $('lang').onclick = () => { lang = lang==='th'?'en':'th'; try{ localStorage.setItem(LANG,lang); }catch{} render(); };
 $('theme').onclick = () => { xmas = !xmas; try{ localStorage.setItem(THEME,xmas?'festive':'emd'); }catch{} render(); };
 $('fx').onclick = () => { calm = !calm; try{ localStorage.setItem(FX,+calm); }catch{} render(); };
 $('reset').onclick = () => { $('askP').textContent = t().askP(matches.length); $('ask').showModal(); };
 $('askNo').onclick = () => $('ask').close();
-$('askYes').onclick = () => { matches = []; fresh = false; save(); turn(0); render(); $('ask').close(); };
+$('askYes').onclick = () => { matches = []; selected = null; fresh = false; save(); turn(0); render(); $('ask').close(); };
 $('xlsx').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(workbook()); a.download = fileName()+'.xlsx'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href),10000);
 };
 $('pdf').onclick = () => { const old = document.title; document.title = fileName(); print(); document.title = old; };
 // Keep a second open tab in step so it cannot draw an already matched gift.
-addEventListener('storage', e => { if(e.key===KEY && !spinning){ matches = load(); fresh = false; render(); } });
+addEventListener('storage', e => { if(e.key===KEY && !spinning){ matches = load(); if(matches.some(m => m[0]===selected)) selected = null; fresh = false; render(); } });
 
 matches = load(); save(); turn(0); render();
 </script>
