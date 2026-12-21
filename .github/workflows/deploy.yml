@@ -3,40 +3,34 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: ["Update Lottery Data"]
-    types: [completed]
+  workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'push' }}
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install and build
-        run: cd frontend && npm ci && npm run build
-
       - uses: actions/configure-pages@v4
-
+      - name: Prepare site
+        run: |
+          mkdir -p _site
+          cp *.html _site/ 2>/dev/null || true
+          touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend/dist
-
+          path: _site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
