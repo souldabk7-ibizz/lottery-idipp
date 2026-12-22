@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EMD Gift Matching</title>
+<title>วงล้อจับคู่ของขวัญ | Holiday Gift Exchange</title>
 <style>
-/* EMD CI: green 007D42, grey 8A8D8C, deep teal 336666, teal 52A6A4. Copper = motor windings, used as the accent. */
+/* Holiday palette: pine green, berry red, gold and cream. */
 :root{
-  --green:#007d42;--deep:#336666;--teal:#52a6a4;--mint:#c7e2d2;--soft:#e5f2ea;--line:#d5e6e5;
-  --copper:#e08a3c;--copper-soft:#f6cfa3;--ink:#20242e;--ink2:#4a4e55;--white:#fff;
+  --green:#1d7a4c;--deep:#12533c;--teal:#b01e2b;--mint:#fff1d6;--soft:#f6efe2;--line:#e8dcc6;
+  --copper:#f2c14e;--copper-soft:#fbe3a2;--ink:#20242e;--ink2:#4a4e55;--white:#fff;
 }
 *{box-sizing:border-box;min-width:0}
 html{font-size:clamp(15px,.9vw,40px)}
-body{margin:0;font:1rem/1.4 Tahoma,"Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;color:var(--ink);background:var(--white)}
+body{margin:0;background:#fffaf1;font:1rem/1.4 Tahoma,"Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif;color:var(--ink);background:#fffaf1}
 button{font:inherit;cursor:pointer}
 button:disabled{cursor:not-allowed}
 :focus-visible{outline:3px solid var(--copper);outline-offset:2px}
 h1,h2,p{margin:0}
 
 header{display:flex;align-items:center;gap:1.5rem;padding:.9rem 1.5rem;border-top:.45rem solid var(--teal)}
-header img{height:3.1rem;width:auto;margin-right:.6rem}
+header .badge{font-size:2.6rem;line-height:1}
 h1{font-size:1.6rem;line-height:1.2;color:var(--deep)}
 .tools{margin-left:auto;display:flex;gap:.6rem}
 .btn{min-height:2.75rem;padding:.4rem 1rem;border:1px solid var(--deep);border-radius:.4rem;background:var(--white);color:var(--deep);font-weight:700}
 .btn:hover:not(:disabled){background:var(--soft)}
 .btn:disabled{opacity:.45}
 .btn.main{background:var(--green);border-color:var(--green);color:var(--white)}
-.btn.main:hover:not(:disabled){background:#00622f}
+.btn.main:hover:not(:disabled){background:#16603c}
 .btn.danger{background:#b3261e;border-color:#b3261e;color:var(--white)}
 .btn.danger:hover:not(:disabled){background:#8c1d17}
 
@@ -77,6 +77,22 @@ dialog::backdrop{background:#122e2ed9}
 #ask{border-radius:.6rem;padding:1.6rem;width:min(28rem,92vw)}
 #ask p{margin:.2rem 0 1.4rem}
 #ask div{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+#editor{border-radius:.8rem;width:min(62rem,96vw);max-height:94dvh;overflow:hidden}
+.editor{display:flex;flex-direction:column;max-height:94dvh}
+.editor>h2{padding:1.2rem 1.4rem .3rem;margin:0}
+.ehint{padding:0 1.4rem;color:var(--ink2);font-size:.9rem}
+.ecols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:1.2rem;padding:0 1.4rem 1rem;overflow:auto;flex:1;min-height:0}
+.ehead{position:sticky;top:0;z-index:1;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.6rem 0}
+.ecols h3{margin:0;font-size:1.05rem;color:var(--deep)}
+.ecols ol{margin:0;padding:0;display:grid;gap:.4rem;counter-reset:n}
+.ecols li::before{counter-increment:n;content:counter(n);flex:none;width:1.7rem;text-align:right;color:var(--ink2)}
+.ecols li{display:flex;gap:.4rem;align-items:center}
+.ecols input{flex:1;min-height:2.7rem;padding:.3rem .6rem;border:1px solid var(--line);border-radius:.4rem;font:inherit;font-size:max(16px,1rem);background:#fff}
+.ecols .del{flex:none;width:2.7rem;height:2.7rem;border:1px solid var(--line);border-radius:.4rem;background:#fff;color:#b3261e;font-size:1.1rem}
+.efoot{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding:.9rem 1.4rem;border-top:1px solid var(--line)}
+#eNote{flex:1 1 14rem;font-weight:700;color:var(--deep)}
+#eNote.warn{color:#b3261e}
+@media(max-width:719px){.ecols{grid-template-columns:minmax(0,1fr)}.ecols li{flex-wrap:wrap}.ecols li .eDetail{order:3;flex-basis:100%}}
 #win{width:100vw;height:100dvh;max-width:none;max-height:none;background:none;overflow:hidden}
 #win[open]{display:grid;place-items:center}
 #bits{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -91,14 +107,14 @@ dialog::backdrop{background:#122e2ed9}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 body:not(.calm) #win[open] .card{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 
-/* Festive theme: Christmas and New Year. The logo and exported reports stay plain EMD. */
+/* Holiday decorations */
 .hello{color:#b01e2b;font-weight:700}
 body:not(.xmas) :is(.hello,.decor,#snow){display:none}
 .stage{position:relative;overflow:hidden}
 .stage>*{position:relative}
 #snow,.decor{position:absolute;pointer-events:none}
 #snow{inset:0;width:100%;height:100%}
-.ground{left:-6%;right:-6%;bottom:-3.4rem;height:8.6rem;border-radius:50% 50% 0 0/45% 45% 0 0;background:#fff}
+.ground{left:-6%;right:-6%;bottom:-3.4rem;height:8.6rem;border-radius:50% 50% 0 0/45% 45% 0 0;background:#fffaf1}
 .tree{left:1%;bottom:1.6rem;width:17%}
 .gifts{right:1.5%;bottom:1.4rem;width:16%}
 body.xmas{--deep:#12533c;--teal:#b01e2b;--copper:#f2c14e;--copper-soft:#fbe3a2;--mint:#fff1d6}
@@ -142,7 +158,7 @@ body.xmas{--deep:#12533c;--teal:#b01e2b;--copper:#f2c14e;--copper-soft:#fbe3a2;-
 }
 @media(max-width:719px){
   header{flex-wrap:wrap;gap:.7rem 1rem;padding:.8rem 1rem}
-  header img{height:2.4rem}
+  header .badge{font-size:2rem}
   h1{font-size:1.2rem}
   .name{flex:1}
   .tools{width:100%;margin:0}
@@ -155,7 +171,7 @@ body.xmas{--deep:#12533c;--teal:#b01e2b;--copper:#f2c14e;--copper-soft:#fbe3a2;-
   th:first-child,td:first-child{width:3rem}
 }
 
-/* PDF: EMD letterhead form */
+/* PDF */
 #paper{display:none}
 @media print{
   @page{size:A4;margin:16mm}
@@ -163,13 +179,9 @@ body.xmas{--deep:#12533c;--teal:#b01e2b;--copper:#f2c14e;--copper-soft:#fbe3a2;-
   body{display:block;height:auto;font-family:Arial,Tahoma,sans-serif}
   body>:not(#paper){display:none!important}
   #paper{display:block!important}
-  #paper .head{display:grid;grid-template-columns:45mm 1fr;border:1px solid #000;font-size:8.5pt}
-  #paper .head>*{padding:3mm}
-  #paper .head div+div{border-left:1px solid #000}
-  #paper img{width:36mm}
-  #paper h1{font-size:15pt;color:#000;text-align:center;text-decoration:underline;margin:9mm 0 6mm}
+  #paper h1{font-size:15pt;color:#000;text-align:center;text-decoration:underline;margin:0 0 6mm}
   #paper .meta{margin-bottom:4mm}
-  #paper th{position:static;background:#336666;print-color-adjust:exact;-webkit-print-color-adjust:exact;font-size:10.5pt;border:1px solid #000}
+  #paper th{position:static;background:#12533c;print-color-adjust:exact;-webkit-print-color-adjust:exact;font-size:10.5pt;border:1px solid #000}
   #paper td{border:1px solid #000;height:9mm;color:#000;font-weight:400}
   #paper tr{break-inside:avoid}
 }
@@ -177,10 +189,10 @@ body.xmas{--deep:#12533c;--teal:#b01e2b;--copper:#f2c14e;--copper-soft:#fbe3a2;-
 </head>
 <body>
 <header>
-  <img src="data:image/png;base64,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" alt="EMD ENSYS Motors &amp; Drives">
+  <div class="badge" aria-hidden="true">🎄</div>
   <div class="name"><h1 data-t="title"></h1><p class="hello" id="hello"></p></div>
   <div class="tools">
-    <button class="btn" id="theme" type="button"></button>
+    <button class="btn" id="edit" type="button" data-t="edit"></button>
     <button class="btn" id="fx" type="button"></button>
     <button class="btn" id="lang" type="button"></button>
     <button class="btn" id="reset" type="button" data-t="reset"></button>
@@ -191,12 +203,12 @@ body.xmas{--deep:#12533c;--teal:#b01e2b;--copper:#f2c14e;--copper-soft:#fbe3a2;-
   <section class="people"><h2 data-t="people"></h2><ul id="people"></ul></section>
   <section class="stage">
     <canvas id="snow" aria-hidden="true"></canvas><div class="decor ground"></div>
-    <svg class="decor tree" viewBox="0 0 200 270" aria-hidden="true"><rect x="86" y="226" width="28" height="36" fill="#7a4a24"/><path d="M100 130L186 232Q100 252 14 232Z" fill="#00693a"/><path d="M100 82L168 172Q100 190 32 172Z" fill="#007d42"/><path d="M100 34L148 112Q100 128 52 112Z" fill="#17945a"/><path d="M60 106Q100 128 144 100M44 164Q100 188 160 156M28 224Q100 246 176 214" fill="none" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/><circle cx="88" cy="88" r="7" fill="#e23b46"/><circle cx="118" cy="98" r="7" fill="#fff6e5"/><circle cx="74" cy="148" r="7" fill="#f2c14e"/><circle cx="108" cy="146" r="7" fill="#e23b46"/><circle cx="134" cy="144" r="7" fill="#fff6e5"/><circle cx="60" cy="206" r="7" fill="#e23b46"/><circle cx="98" cy="204" r="7" fill="#fff6e5"/><circle cx="136" cy="200" r="7" fill="#e23b46"/><path d="M100 8L107.6 27.5L128.5 28.7L112.4 42L117.6 62.3L100 51L82.4 62.3L87.6 42L71.5 28.7L92.4 27.5Z" fill="#f2c14e"/></svg>
-    <svg class="decor gifts" viewBox="0 0 200 200" aria-hidden="true"><rect x="52" y="52" width="78" height="62" rx="4" fill="#f2c14e"/><rect x="47" y="46" width="88" height="20" rx="4" fill="#f2c14e"/><rect x="47" y="62" width="88" height="4" fill="#000" opacity=".15"/><rect x="84.0" y="46" width="14" height="68" fill="#b01e2b"/><path d="M91.0 46C57.0 8 45.0 44 91.0 46C137.0 44 125.0 8 91.0 46" fill="none" stroke="#b01e2b" stroke-width="7"/><rect x="14" y="116" width="88" height="76" rx="4" fill="#b01e2b"/><rect x="9" y="110" width="98" height="20" rx="4" fill="#b01e2b"/><rect x="9" y="126" width="98" height="4" fill="#000" opacity=".15"/><rect x="51.0" y="110" width="14" height="82" fill="#fff6e5"/><path d="M58.0 110C24.0 72 12.0 108 58.0 110C104.0 108 92.0 72 58.0 110" fill="none" stroke="#fff6e5" stroke-width="7"/><rect x="112" y="128" width="72" height="64" rx="4" fill="#007d42"/><rect x="107" y="122" width="82" height="20" rx="4" fill="#007d42"/><rect x="107" y="138" width="82" height="4" fill="#000" opacity=".15"/><rect x="141.0" y="122" width="14" height="70" fill="#f2c14e"/><path d="M148.0 122C114.0 84 102.0 120 148.0 122C194.0 120 182.0 84 148.0 122" fill="none" stroke="#f2c14e" stroke-width="7"/></svg>
+    <svg class="decor tree" viewBox="0 0 200 270" aria-hidden="true"><rect x="86" y="226" width="28" height="36" fill="#7a4a24"/><path d="M100 130L186 232Q100 252 14 232Z" fill="#00693a"/><path d="M100 82L168 172Q100 190 32 172Z" fill="#1d7a4c"/><path d="M100 34L148 112Q100 128 52 112Z" fill="#17945a"/><path d="M60 106Q100 128 144 100M44 164Q100 188 160 156M28 224Q100 246 176 214" fill="none" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/><circle cx="88" cy="88" r="7" fill="#e23b46"/><circle cx="118" cy="98" r="7" fill="#fff6e5"/><circle cx="74" cy="148" r="7" fill="#f2c14e"/><circle cx="108" cy="146" r="7" fill="#e23b46"/><circle cx="134" cy="144" r="7" fill="#fff6e5"/><circle cx="60" cy="206" r="7" fill="#e23b46"/><circle cx="98" cy="204" r="7" fill="#fff6e5"/><circle cx="136" cy="200" r="7" fill="#e23b46"/><path d="M100 8L107.6 27.5L128.5 28.7L112.4 42L117.6 62.3L100 51L82.4 62.3L87.6 42L71.5 28.7L92.4 27.5Z" fill="#f2c14e"/></svg>
+    <svg class="decor gifts" viewBox="0 0 200 200" aria-hidden="true"><rect x="52" y="52" width="78" height="62" rx="4" fill="#f2c14e"/><rect x="47" y="46" width="88" height="20" rx="4" fill="#f2c14e"/><rect x="47" y="62" width="88" height="4" fill="#000" opacity=".15"/><rect x="84.0" y="46" width="14" height="68" fill="#b01e2b"/><path d="M91.0 46C57.0 8 45.0 44 91.0 46C137.0 44 125.0 8 91.0 46" fill="none" stroke="#b01e2b" stroke-width="7"/><rect x="14" y="116" width="88" height="76" rx="4" fill="#b01e2b"/><rect x="9" y="110" width="98" height="20" rx="4" fill="#b01e2b"/><rect x="9" y="126" width="98" height="4" fill="#000" opacity=".15"/><rect x="51.0" y="110" width="14" height="82" fill="#fff6e5"/><path d="M58.0 110C24.0 72 12.0 108 58.0 110C104.0 108 92.0 72 58.0 110" fill="none" stroke="#fff6e5" stroke-width="7"/><rect x="112" y="128" width="72" height="64" rx="4" fill="#1d7a4c"/><rect x="107" y="122" width="82" height="20" rx="4" fill="#1d7a4c"/><rect x="107" y="138" width="82" height="4" fill="#000" opacity=".15"/><rect x="141.0" y="122" width="14" height="70" fill="#f2c14e"/><path d="M148.0 122C114.0 84 102.0 120 148.0 122C194.0 120 182.0 84 148.0 122" fill="none" stroke="#f2c14e" stroke-width="7"/></svg>
     <div id="now" aria-live="polite"><small></small><b></b></div>
     <div class="fit"><div class="wheel">
       <svg viewBox="-500 -500 1000 1000" role="img" id="svg">
-        <circle id="rim" r="485" fill="#234b4b" stroke="#8a8d8c" stroke-width="10"/>
+        <circle id="rim" r="485" fill="#0a2c21" stroke="#f2c14e" stroke-width="10"/>
         <g id="stator"></g>
         <circle r="404" fill="#fff"/>
         <g id="rotor"></g>
@@ -233,45 +245,74 @@ body.xmas{--deep:#12533c;--teal:#b01e2b;--copper:#f2c14e;--copper-soft:#fbe3a2;-
   <div><button class="btn" id="askNo" type="button" data-t="cancel" autofocus></button><button class="btn danger" id="askYes" type="button" data-t="resetYes"></button></div>
 </dialog>
 
+<dialog id="editor" aria-labelledby="eTitle">
+  <div class="editor">
+    <h2 id="eTitle" data-t="editTitle"></h2>
+    <p class="ehint" data-t="pasteHint"></p>
+    <div class="ecols">
+      <div><div class="ehead"><h3><span data-t="ePeople"></span> (<span id="eCountP"></span>)</h3><button class="btn" id="addP" type="button" data-t="addP"></button></div><ol id="ePeople"></ol></div>
+      <div><div class="ehead"><h3><span data-t="eGifts"></span> (<span id="eCountG"></span>)</h3><button class="btn" id="addG" type="button" data-t="addG"></button></div><ol id="eGifts"></ol></div>
+    </div>
+    <div class="efoot">
+      <p id="eNote" aria-live="polite"></p>
+      <button class="btn" id="eClear" type="button" data-t="clearAll"></button>
+      <button class="btn" id="eCancel" type="button" data-t="cancel"></button>
+      <button class="btn main" id="eSave" type="button" data-t="saveList"></button>
+    </div>
+  </div>
+</dialog>
+
 <div id="paper">
-  <div class="head"><div><img src="data:image/png;base64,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" alt=""></div><div><b>ENSYS Motors &amp; Drives Co., Ltd.</b><br>634/10 Soi Ramkhamhaeng 39 (Pracha Uthit Rd.), Wang Thonglang, Bangkok 10310, Thailand<br>Tel +66 (0) 2 934 5820 / +66 (0) 2 935 6850-3 | Fax +66 (0) 2 934 5192 / +66 (0) 2 935 6854<br>sales@ensys.co.th</div></div>
   <h1 data-t="report"></h1><p class="meta" id="meta"></p>
   <table><thead class="cols"></thead><tbody id="paperRows"></tbody></table>
 </div>
 
 <script>
-// ---------- Data: edit names here (then press Reset, saved results refer to list positions) ----------
-const PROVIDERS = [
+// ---------- Data: starting lists. People and gifts can be changed in the app with the edit button. ----------
+const DEFAULT_GIFTS = [
   ['คุณตั๊ก','GMTX Company'],['คุณบัวหลวง','Tera International'],['คุณเตย','Worldair'],
   ['คุณแม็ก','ALL INTER GLOBAL'],['คุณแท็บ','T.M.C.'],['พี่จุ๋ม','พลูโตเทต'],
   ['คุณโต','Innomotic'],['คุณสิทธิชัย','บ.เทพอินทร์'],['คุณ Kamol','บจก.ฟาสเทค'],
   ['K. K. Nawapit','ชาญสิน'],['K. Pear','UNICORN GLOBAL'],['คุณวา','AWOT GLOBAL'],
 ];
-const EMPLOYEES = ['พี่เอก','พี่มิ้น','พี่ต้า','พี่ออย','พี่แบงค์','พี่ปิ๊ง','พี่อัญ','น้องแนท','น้องฟ้า','น้องแนน','น้องตั้ว','น้องติณ'];
+const DEFAULT_PEOPLE = ['พี่เอก','พี่มิ้น','พี่ต้า','พี่ออย','พี่แบงค์','พี่ปิ๊ง','พี่อัญ','น้องแนท','น้องฟ้า','น้องแนน','น้องตั้ว','น้องติณ'];
+
+let EMPLOYEES = [...DEFAULT_PEOPLE], PROVIDERS = DEFAULT_GIFTS.map(g => [...g]);   // [gift or giver, details]
 
 const TEXT = {
-  th:{title:'วงล้อจับคู่ของขวัญ',people:'รายชื่อพนักงาน',report:'สรุปผลการจับของขวัญ',reset:'เริ่มใหม่',spin:'หมุน',
-    leftPeople:'พนักงานที่เหลือ',leftGifts:'ของขวัญที่เหลือ',xlsx:'บันทึก Excel',pdf:'บันทึก PDF',
-    cols:['ลำดับ','ชื่อพนักงาน','ผู้ให้ของขวัญ','ชื่อบริษัท'],pick:'เริ่มต้น',pickBig:'เลือกพนักงาน 1 คน',ready:'ผู้รับของขวัญ',spinning:'กำลังหมุนให้',
-    gets:'ได้รับของขวัญจาก',next:'คนต่อไป',finish:'ดูสรุปผล',allDone:'จับของขวัญครบทุกคนแล้ว',doneBig:'จับครบทุกคนแล้ว',doneSmall:'เสร็จสิ้น',
+  th:{title:'วงล้อจับคู่ของขวัญ',people:'รายชื่อผู้เข้าร่วม',report:'สรุปผลการจับของขวัญ',reset:'เริ่มใหม่',spin:'หมุน',
+    leftPeople:'ผู้เข้าร่วมที่เหลือ',leftGifts:'ของขวัญที่เหลือ',xlsx:'บันทึก Excel',pdf:'บันทึก PDF',
+    cols:['ลำดับ','ผู้เข้าร่วม','ของขวัญ / ผู้ให้','รายละเอียด'],pick:'เริ่มต้น',pickBig:'เลือกผู้เข้าร่วม 1 คน',ready:'ผู้รับของขวัญ',spinning:'กำลังหมุนให้',
+    gets:'ได้รับของขวัญ',next:'คนต่อไป',finish:'ดูสรุปผล',allDone:'จับของขวัญครบแล้ว',doneBig:'จับครบแล้ว',outBig:'ของขวัญหมดแล้ว',doneSmall:'เสร็จสิ้น',
     askTitle:'เริ่มจับของขวัญใหม่ทั้งหมด?',askP:n=>`ผลที่จับแล้ว ${n} คู่จะถูกลบ และเรียกคืนไม่ได้`,cancel:'ยกเลิก',resetYes:'ลบผลและเริ่มใหม่',
-    date:'วันที่',count:'จับแล้ว',noSave:'เบราว์เซอร์นี้บันทึกผลอัตโนมัติไม่ได้ อย่า refresh หน้านี้ก่อนบันทึก Excel หรือ PDF',wheel:'วงล้อผู้ให้ของขวัญที่เหลืออยู่',hello:y=>`สุขสันต์วันคริสต์มาส และสวัสดีปีใหม่ ${y+543}`,theme:['ธีม: EMD','ธีม: เทศกาล'],fx:['เอฟเฟกต์: เปิด','เอฟเฟกต์: ปิด'],other:'English'},
-  en:{title:'Gift matching wheel',people:'Employees',report:'Gift Matching Summary Report',reset:'Reset',spin:'Spin',
-    leftPeople:'Employees left',leftGifts:'Gifts left',xlsx:'Export Excel',pdf:'Export PDF',
-    cols:['No.','Employee Name','Gift Provider','Company Name'],pick:'To begin',pickBig:'Select one employee',ready:'Gift goes to',spinning:'Spinning for',
-    gets:'receives a gift from',next:'Next employee',finish:'View the report',allDone:'Everyone has been matched',doneBig:'Everyone is matched',doneSmall:'Complete',
+    date:'วันที่',count:'จับแล้ว',noSave:'เบราว์เซอร์นี้บันทึกผลอัตโนมัติไม่ได้ อย่า refresh หน้านี้ก่อนบันทึก Excel หรือ PDF',wheel:'วงล้อของขวัญที่เหลืออยู่',hello:y=>`สุขสันต์วันคริสต์มาส และสวัสดีปีใหม่ ${y+543}`,fx:['เอฟเฟกต์: เปิด','เอฟเฟกต์: ปิด'],other:'English',
+    edit:'แก้ไขรายชื่อ',editTitle:'แก้ไขรายชื่อผู้เข้าร่วมและของขวัญ',ePeople:'ผู้เข้าร่วม',eGifts:'ของขวัญ',addP:'+ เพิ่มชื่อ',addG:'+ เพิ่มของขวัญ',
+    phName:'ชื่อผู้เข้าร่วม',phGift:'ของขวัญ หรือชื่อผู้ให้',phDetail:'รายละเอียด / บริษัท (ไม่บังคับ)',remove:'ลบแถวนี้',clearAll:'ล้างทั้งหมด',saveList:'บันทึกรายชื่อ',
+    pasteHint:'พิมพ์ทีละช่อง หรือวางรายชื่อหลายบรรทัดพร้อมกันได้ (บรรทัดละ 1 รายการ) ช่องที่ว่างจะไม่ถูกบันทึก',
+    noteEq:n=>`พร้อมใช้: ${n} คน / ${n} ชิ้น ครบทุกคน`,noteFew:n=>`ของขวัญน้อยกว่าคน: ${n} คนจะไม่ได้ของขวัญ`,noteMore:n=>`ของขวัญมากกว่าคน: จะเหลือของขวัญ ${n} ชิ้น`,
+    noteEmpty:'ต้องมีผู้เข้าร่วมและของขวัญอย่างน้อยอย่างละ 1',editConfirm:n=>`การบันทึกรายชื่อใหม่จะลบผลที่จับแล้ว ${n} คู่ ต้องการดำเนินการต่อหรือไม่?`},
+  en:{title:'Holiday gift exchange wheel',people:'Participants',report:'Gift Exchange Summary',reset:'Reset',spin:'Spin',
+    leftPeople:'Participants left',leftGifts:'Gifts left',xlsx:'Export Excel',pdf:'Export PDF',
+    cols:['No.','Participant','Gift / Giver','Details'],pick:'To begin',pickBig:'Select one participant',ready:'Gift goes to',spinning:'Spinning for',
+    gets:'receives',next:'Next person',finish:'View the report',allDone:'All gifts have been drawn',doneBig:'All drawn',outBig:'No gifts left',doneSmall:'Complete',
     askTitle:'Restart the entire draw?',askP:n=>`This deletes ${n} saved match${n===1?'':'es'} and cannot be undone.`,cancel:'Cancel',resetYes:'Delete and restart',
-    date:'Date',count:'Matched',noSave:'This browser cannot save results automatically. Do not refresh before exporting to Excel or PDF.',wheel:'Wheel of remaining gift providers',hello:y=>`Merry Christmas and Happy New Year ${y}`,theme:['Theme: EMD','Theme: festive'],fx:['Effects: on','Effects: off'],other:'ภาษาไทย'}
+    date:'Date',count:'Matched',noSave:'This browser cannot save results automatically. Do not refresh before exporting to Excel or PDF.',wheel:'Wheel of remaining gifts',hello:y=>`Merry Christmas and Happy New Year ${y}`,fx:['Effects: on','Effects: off'],other:'ภาษาไทย',
+    edit:'Edit lists',editTitle:'Edit participants and gifts',ePeople:'Participants',eGifts:'Gifts',addP:'+ Add name',addG:'+ Add gift',
+    phName:'Participant name',phGift:'Gift or giver',phDetail:'Details / company (optional)',remove:'Remove this row',clearAll:'Clear all',saveList:'Save lists',
+    pasteHint:'Type one per box, or paste several lines at once (one item per line). Empty boxes are not saved.',
+    noteEq:n=>`Ready: ${n} people / ${n} gifts, everyone gets one`,noteFew:n=>`Fewer gifts than people: ${n} ${n===1?'person gets':'people get'} no gift`,noteMore:n=>`More gifts than people: ${n} gift${n===1?'':'s'} will be left over`,
+    noteEmpty:'Add at least one participant and one gift',editConfirm:n=>`Saving new lists deletes ${n} drawn match${n===1?'':'es'}. Continue?`}
 };
 
 // ---------- State ----------
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const KEY = 'emd-gift-draw-v1', LANG = 'emd-gift-lang', FX = 'emd-gift-calm', THEME = 'emd-gift-theme';
-let matches = [];          // [employeeIndex, providerIndex] in draw order
+const KEY = 'holiday-gift-draw-v1', LISTS = 'holiday-gift-lists-v1', LANG = 'holiday-gift-lang', FX = 'holiday-gift-calm';
+let matches = [];          // [participantIndex, giftIndex] in draw order
 let selected = null, spinning = false, rot = 0, lang = 'th', fresh = false;
 // Effects stay on even if the OS asks for less motion: event PCs often have Windows animations off. The header button turns them off.
-let calm = false, xmas = true;
+let calm = false;
+const xmas = true;
 const t = () => TEXT[lang];
 
 function load(){
@@ -279,12 +320,18 @@ function load(){
   try{
     lang = localStorage.getItem(LANG) === 'en' ? 'en' : 'th';
     calm = localStorage.getItem(FX) === '1';
-    xmas = localStorage.getItem(THEME) !== 'emd';
+    const l = JSON.parse(localStorage.getItem(LISTS) || 'null');
+    if(l && Array.isArray(l.people) && Array.isArray(l.gifts) && l.people.length && l.gifts.length){
+      EMPLOYEES = l.people.map(String); PROVIDERS = l.gifts.map(g => [String(g[0]), String(g[1] ?? '')]);
+    }
     for(const [e,p] of JSON.parse(localStorage.getItem(KEY) || '[]'))
       if(EMPLOYEES[e] && PROVIDERS[p] && !clean.some(m => m[0]===e || m[1]===p)) clean.push([e,p]);
   }catch{}
   return clean;
 }
+const pairs = () => Math.min(EMPLOYEES.length, PROVIDERS.length);   // draws possible with these lists
+const isDone = list => list.length >= pairs();
+function saveLists(){ try{ localStorage.setItem(LISTS, JSON.stringify({people:EMPLOYEES, gifts:PROVIDERS})); }catch{} }
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(matches)); $('warn').hidden = true; }
   catch{ $('warn').hidden = false; }
@@ -299,11 +346,18 @@ function randomInt(n){
 }
 
 // ---------- Wheel ----------
-const FILLS = [['#007d42','#c7e2d2','#52a6a4','#f6cfa3'],['#b01e2b','#fff6e5','#007d42','#f2c14e']], WHITE_TEXT = ['#007d42','#b01e2b'];
+const FILLS = [['#1d7a4c','#c7e2d2','#52a6a4','#f6cfa3'],['#b01e2b','#fff6e5','#1d7a4c','#f2c14e']], WHITE_TEXT = ['#1d7a4c','#b01e2b'];
 const polar = (r,deg) => { const a = deg*Math.PI/180; return `${(r*Math.cos(a)).toFixed(2)} ${(r*Math.sin(a)).toFixed(2)}`; };
 const TEETH = 24;
 $('stator').innerHTML = Array.from({length:TEETH},(_,i) => `<rect x="414" y="-30" width="56" height="60" rx="9" fill="#e08a3c" transform="rotate(${i*360/TEETH})"/>`).join('');
 
+// Text shrinks as slices get thinner; long entries are shortened on the wheel only.
+const cut = (v,k) => v.length>k ? v.slice(0,k-1)+'…' : v;
+function label([name,detail],n){
+  const f = n<=12 ? 34 : Math.max(12,Math.round(408/n)), k = n<=12 ? 16 : 20;
+  return detail ? `<text x="344" y="${-f*.15}" font-size="${f}" font-weight="700">${esc(cut(name,k))}</text><text x="344" y="${f*.74}" font-size="${Math.round(f*.68)}">${esc(cut(detail,k+6))}</text>`
+    : `<text x="344" y="${f*.35}" font-size="${f}" font-weight="700">${esc(cut(name,k))}</text>`;
+}
 function drawWheel(ids){
   const n = ids.length, step = 360/n, FILL = FILLS[+xmas];
   $('rotor').innerHTML = !n ? '<circle r="395" fill="#c7e2d2"/>' : ids.map((id,i) => {
@@ -311,7 +365,7 @@ function drawWheel(ids){
     const f = FILL[n>1 && i===n-1 && i%4===0 ? 1 : i%4], ink = WHITE_TEXT.includes(f) ? '#fff' : '#20242e', a = i*step;
     const shape = n===1 ? `<circle r="395" fill="${f}"/>`
       : `<path d="M0 0L${polar(395,a)}A395 395 0 ${step>180?1:0} 1 ${polar(395,a+step)}Z" fill="${f}" stroke="#fff" stroke-width="4"/>`;
-    return `${shape}<g transform="rotate(${a+step/2})" fill="${ink}" text-anchor="end"><text x="344" y="-5" font-size="34" font-weight="700">${esc(PROVIDERS[id][0])}</text><text x="344" y="25" font-size="23">${esc(PROVIDERS[id][1])}</text></g>`;
+    return `${shape}<g transform="rotate(${a+step/2})" fill="${ink}" text-anchor="end">${label(PROVIDERS[id],n)}</g>`;
   }).join('');
 }
 // The copper windings light up like a rotating magnetic field that pulls the rotor round.
@@ -323,7 +377,7 @@ function turn(deg, kick=0){
 }
 
 function spin(){
-  if(spinning || selected===null || matches.some(m => m[0]===selected)) return;
+  if(spinning || selected===null || isDone(matches) || matches.some(m => m[0]===selected)) return;
   const ids = remaining(matches);
   if(!ids.length) return;
   const win = randomInt(ids.length), emp = selected, prov = ids[win], step = 360/ids.length;
@@ -353,7 +407,7 @@ function spin(){
 
 // ---------- Announcement ----------
 function announce(emp,prov){
-  const all = matches.length===EMPLOYEES.length;
+  const all = isDone(matches);
   $('wEmp').textContent = EMPLOYEES[emp];
   [$('wProv').textContent,$('wCo').textContent] = PROVIDERS[prov];
   $('wAll').hidden = !all;
@@ -392,7 +446,7 @@ function confetti(count){
   })(start);
 }
 
-// ---------- Snow on the stage (festive theme) ----------
+// ---------- Snow on the stage  ----------
 let snowing = false;
 function snow(){
   if(snowing || !xmas || calm) return;
@@ -418,7 +472,7 @@ function snow(){
 const rowsOf = list => list.map(([e,p],i) => [i+1,EMPLOYEES[e],...PROVIDERS[p]]);
 function render(){
   // While spinning, the pair being drawn stays hidden and its provider stays on the wheel.
-  const x = t(), shown = spinning ? matches.slice(0,-1) : matches, left = EMPLOYEES.length-shown.length;
+  const x = t(), shown = spinning ? matches.slice(0,-1) : matches, left = pairs()-shown.length;
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = x[el.dataset.t]);
   document.querySelectorAll('.cols').forEach(h => h.innerHTML = `<tr>${x.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>`);
@@ -427,19 +481,18 @@ function render(){
   $('fx').textContent = x.fx[+calm]; $('fx').disabled = spinning;
   const now = new Date();
   $('hello').textContent = x.hello(now.getFullYear() + (now.getMonth()>5 ? 1 : 0));   // greets the coming year from July on
-  $('theme').textContent = x.theme[+xmas]; $('theme').disabled = spinning;
   for(const [k,v] of Object.entries({calm,xmas,busy:spinning})) document.body.classList.toggle(k,v);
   snow();
 
   $('people').innerHTML = EMPLOYEES.map((name,i) => {
     const m = shown.find(m => m[0]===i);
-    return `<li><label class="${m?'done':''}"><input type="checkbox" data-i="${i}" ${m||selected===i?'checked':''} ${m||spinning?'disabled':''}><span ${m?`data-done="${esc(PROVIDERS[m[1]][1])}"`:''}>${esc(name)}</span></label></li>`;
+    return `<li><label class="${m?'done':''}"><input type="checkbox" data-i="${i}" ${m||selected===i?'checked':''} ${m||spinning||!left?'disabled':''}><span ${m?`data-done="${esc(PROVIDERS[m[1]][1] || PROVIDERS[m[1]][0])}"`:''}>${esc(name)}</span></label></li>`;
   }).join('');
 
-  const [small,big] = spinning ? [x.spinning,EMPLOYEES[selected]] : !left ? [x.doneSmall,x.doneBig]
+  const [small,big] = spinning ? [x.spinning,EMPLOYEES[selected]] : !left ? [x.doneSmall,PROVIDERS.length<EMPLOYEES.length ? x.outBig : x.doneBig]
     : selected!==null ? [x.ready,EMPLOYEES[selected]] : [x.pick,x.pickBig];
   $('now').children[0].textContent = small; $('now').children[1].textContent = big;
-  $('nEmp').textContent = left; $('nGift').textContent = PROVIDERS.length-shown.length;
+  $('nEmp').textContent = EMPLOYEES.length-shown.length; $('nGift').textContent = PROVIDERS.length-shown.length;
 
   // The winning slice stays under the pointer until the announcement is closed.
   if(!$('win').open) drawWheel(remaining(shown));
@@ -449,12 +502,13 @@ function render(){
   $('paperRows').innerHTML = data.map(r => `<tr>${cells(r)}</tr>`).join('');
   $('meta').textContent = meta(shown.length);
 
-  $('spin').disabled = spinning || selected===null;
+  $('spin').disabled = spinning || selected===null || !left;
+  $('edit').disabled = spinning;
   $('reset').disabled = spinning || !matches.length;
   $('xlsx').disabled = $('pdf').disabled = spinning || !matches.length;
 }
-const meta = n => `${t().date}: ${new Date().toLocaleDateString(lang==='th'?'th-TH':'en-GB',{dateStyle:'long'})}  |  ${t().count}: ${n}/${EMPLOYEES.length}`;
-const fileName = () => { const d = new Date(), z = v => String(v).padStart(2,'0'); return `EMD-Gift-Matching-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
+const meta = n => `${t().date}: ${new Date().toLocaleDateString(lang==='th'?'th-TH':'en-GB',{dateStyle:'long'})}  |  ${t().count}: ${n}/${pairs()}`;
+const fileName = () => { const d = new Date(), z = v => String(v).padStart(2,'0'); return `Gift-Exchange-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
 
 // ---------- Excel: minimal .xlsx writer (no library, works offline) ----------
 function crc32(b){ let c = ~0; for(const v of b){ c ^= v; for(let k=0;k<8;k++) c = c>>>1 ^ (c&1 ? 0xEDB88320 : 0); } return ~c>>>0; }
@@ -491,7 +545,7 @@ function workbook(){
     'xl/workbook.xml':`${H}<workbook xmlns="${M}" xmlns:r="${O}"><sheets><sheet name="Gift Matching" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     'xl/_rels/workbook.xml.rels':`${H}<Relationships xmlns="${P}/relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`,
     'xl/styles.xml':`${H}<styleSheet xmlns="${M}"><fonts count="4">${font(11,'20242E')}${font(16,'336666',1)}${font(10,'4A4E55')}${font(11,'FFFFFF',1)}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF336666"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/></border><border>${edge}</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">${xf(0,0,0)}${xf(1,0,0)}${xf(2,0,0)}${xf(3,2,1,1)}${xf(0,0,1)}${xf(0,0,1,1)}</cellXfs></styleSheet>`,
-    'xl/worksheets/sheet1.xml':`${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:D${end}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="9" customWidth="1"/><col min="2" max="3" width="24" customWidth="1"/><col min="4" max="4" width="30" customWidth="1"/></cols><sheetData>${row(1,['ENSYS Motors & Drives Co., Ltd.'],2,18)}${row(2,[t().report],1,28)}${row(3,[meta(matches.length)],2,18)}${row(5,t().cols,3,24)}${data.map((r,i) => row(6+i,r,4,22)).join('')}</sheetData><pageMargins left="0.6" right="0.6" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" fitToHeight="0"/></worksheet>`
+    'xl/worksheets/sheet1.xml':`${H}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:D${end}"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="9" customWidth="1"/><col min="2" max="3" width="24" customWidth="1"/><col min="4" max="4" width="30" customWidth="1"/></cols><sheetData>${row(1,[$('hello').textContent],2,18)}${row(2,[t().report],1,28)}${row(3,[meta(matches.length)],2,18)}${row(5,t().cols,3,24)}${data.map((r,i) => row(6+i,r,4,22)).join('')}</sheetData><pageMargins left="0.6" right="0.6" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" fitToHeight="0"/></worksheet>`
   });
 }
 
@@ -505,9 +559,8 @@ $('people').onchange = e => {
 };
 $('spin').onclick = spin;
 $('next').onclick = () => $('win').close();
-$('win').onclose = () => { render(); show(matches.length===EMPLOYEES.length ? '.report' : '.people'); };
+$('win').onclose = () => { render(); show(isDone(matches) ? '.report' : '.people'); };
 $('lang').onclick = () => { lang = lang==='th'?'en':'th'; try{ localStorage.setItem(LANG,lang); }catch{} render(); };
-$('theme').onclick = () => { xmas = !xmas; try{ localStorage.setItem(THEME,xmas?'festive':'emd'); }catch{} render(); };
 $('fx').onclick = () => { calm = !calm; try{ localStorage.setItem(FX,+calm); }catch{} render(); };
 $('reset').onclick = () => { $('askP').textContent = t().askP(matches.length); $('ask').showModal(); };
 $('askNo').onclick = () => $('ask').close();
@@ -517,8 +570,71 @@ $('xlsx').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href),10000);
 };
 $('pdf').onclick = () => { const old = document.title; document.title = fileName(); print(); document.title = old; };
+// ---------- Editing the lists ----------
+function editorRow(kind, name='', detail=''){
+  const li = document.createElement('li'), x = t();
+  li.innerHTML = `<input class="eName" maxlength="80" value="${esc(name)}" placeholder="${esc(kind==='p'?x.phName:x.phGift)}" aria-label="${esc(kind==='p'?x.phName:x.phGift)}">`
+    + (kind==='g' ? `<input class="eDetail" maxlength="80" value="${esc(detail)}" placeholder="${esc(x.phDetail)}" aria-label="${esc(x.phDetail)}">` : '')
+    + `<button class="del" type="button" aria-label="${esc(x.remove)}" title="${esc(x.remove)}">✕</button>`;
+  li.querySelector('.del').onclick = () => { li.remove(); editorCount(); };
+  // Pasting several lines fills one row per line; a tab or " | " splits a gift from its details.
+  li.querySelector('.eName').addEventListener('paste', e => {
+    const lines = (e.clipboardData?.getData('text') || '').split(/\r?\n/).map(v => v.trim()).filter(Boolean);
+    if(lines.length<2) return;
+    e.preventDefault();
+    let at = li;
+    lines.forEach((line,i) => {
+      const [a,b=''] = kind==='g' ? line.split(/\t|\s*\|\s*/) : [line];
+      if(i===0){ li.querySelector('.eName').value = a; if(kind==='g') li.querySelector('.eDetail').value = b; }
+      else { const r = editorRow(kind,a,b); at.after(r); at = r; }
+    });
+    editorCount();
+  });
+  return li;
+}
+function readEditor(){
+  const val = (li,c) => (li.querySelector(c)?.value || '').trim();
+  return {
+    people: [...$('ePeople').children].map(li => val(li,'.eName')).filter(Boolean),
+    gifts: [...$('eGifts').children].map(li => [val(li,'.eName'),val(li,'.eDetail')]).filter(g => g[0])
+  };
+}
+function editorCount(){
+  const {people,gifts} = readEditor(), x = t(), p = people.length, g = gifts.length;
+  $('eCountP').textContent = p; $('eCountG').textContent = g;
+  const note = !p || !g ? x.noteEmpty : p===g ? x.noteEq(p) : g<p ? x.noteFew(p-g) : x.noteMore(g-p);
+  $('eNote').textContent = note; $('eNote').classList.toggle('warn', !p || !g || g<p);
+  $('eSave').disabled = !p || !g;
+}
+function addRow(kind){
+  const r = editorRow(kind); $(kind==='p'?'ePeople':'eGifts').append(r); editorCount();
+  r.querySelector('input').focus(); r.scrollIntoView({block:'nearest'});
+}
+$('edit').onclick = () => {
+  if(spinning) return;
+  $('ePeople').replaceChildren(...EMPLOYEES.map(n => editorRow('p',n)));
+  $('eGifts').replaceChildren(...PROVIDERS.map(([a,b]) => editorRow('g',a,b)));
+  editorCount(); $('editor').showModal();
+};
+$('editor').addEventListener('input', editorCount);
+$('addP').onclick = () => addRow('p');
+$('addG').onclick = () => addRow('g');
+$('eClear').onclick = () => { $('ePeople').replaceChildren(editorRow('p')); $('eGifts').replaceChildren(editorRow('g')); editorCount(); };
+$('eCancel').onclick = () => $('editor').close();
+$('eSave').onclick = () => {
+  const {people,gifts} = readEditor();
+  if(!people.length || !gifts.length) return;
+  const same = JSON.stringify([people,gifts])===JSON.stringify([EMPLOYEES,PROVIDERS]);
+  if(!same){
+    if(matches.length && !confirm(t().editConfirm(matches.length))) return;
+    EMPLOYEES = people; PROVIDERS = gifts; matches = []; selected = null; fresh = false;
+    saveLists(); save(); turn(0); render();
+  }
+  $('editor').close();
+};
+
 // Keep a second open tab in step so it cannot draw an already matched gift.
-addEventListener('storage', e => { if(e.key===KEY && !spinning){ matches = load(); if(matches.some(m => m[0]===selected)) selected = null; fresh = false; render(); } });
+addEventListener('storage', e => { if((e.key===KEY || e.key===LISTS) && !spinning){ matches = load(); if(selected!==null && (!EMPLOYEES[selected] || matches.some(m => m[0]===selected))) selected = null; fresh = false; render(); } });
 
 matches = load(); save(); turn(0); render();
 </script>
