@@ -1,7 +1,9 @@
 // A 5-hour session timer and session count that the person starts by hand. It reads no account data.
 const HOURS = 5, HOUR = 3600000, SPAN = HOURS * HOUR, STEP = 15 * 60000;
-const GROUND = { light: "#12533C", dark: "#0A2C21" }, INK = "#FFF6E5", GOLD = "#F2C14E";
-const WEDGES = [GOLD, "#E23B46", "#FFF6E5", "#E08A3C", "#52A6A4"];
+const P = (light, dark) => ({ light, dark });
+const GROUND = [P("#FFFFFF", "#343841"), P("#D6E4F4", "#15171C")], INK = P("#1C1C1E", "#FFFFFF"), BLUE = "#0066E0", TINT = P(BLUE, "#6CB8FF");
+const GLASS = P("#FFFFFF99", "#FFFFFF24"), RIM = P("#FFFFFF", "#FFFFFF59"), SPENT = P("#1C1C1E24", "#FFFFFF2E"); // a frosted surface, its light edge, an hour that is gone
+const WEDGES = ["#5AC8FA", "#32ADE6", "#0A84FF", "#0070F0", "#0058CC"];
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 
 const DAY = 86400000;
@@ -34,18 +36,20 @@ const soft = (s, font = 15, o = {}) => t(s, font, "regular", { opacity: 0.78, ..
 // The prize wheel: 1 wedge for each hour. It empties clockwise from the pointer.
 const wedge = (from, to, fill, opacity = 1) => Path({ d: [["M", 0.5, 0.5], ["A", 0.5, 0.5, 0.5, from - 90, to - 90], ["Z"]], fill, opacity });
 const wheel = (d, i) => {
-  const gone = (1 - i.left / SPAN) * 360, a = 360 / HOURS, tip = d * 0.13, r = d - tip * 0.6;
+  const gone = (1 - i.left / SPAN) * 360, a = 360 / HOURS, tip = d * 0.13, disc = d - tip * 0.6, r = disc * 0.88;
   return ZStack({ align: "bottom", width: d, height: d, label: i.on ? "เวลาที่เหลือ" : "วงล้อเต็ม", accentable: true },
-    ZStack({ width: r, height: r },
-      WEDGES.map((c, k) => wedge(k * a + 1.5, (k + 1) * a - 1.5, INK, 0.16)),
+    ZStack({ width: disc, height: disc },
+      Circle({ width: disc, height: disc, fill: GLASS, border: { color: RIM, width: 1 }, clip: "circle" }),
+      ZStack({ width: r, height: r },
+      WEDGES.map((c, k) => wedge(k * a + 1.5, (k + 1) * a - 1.5, SPENT)),
       WEDGES.map((c, k) => (gone < (k + 1) * a - 3 ? wedge(Math.max(gone, k * a) + 1.5, (k + 1) * a - 1.5, c) : null)),
-      Circle({ width: r * 0.24, height: r * 0.24, fill: GROUND })),
+      Circle({ width: r * 0.26, height: r * 0.26, fill: P("#FFFFFF", "#3A3F49") }))),
     VStack({ spacing: 0, width: d, height: d }, Path({ d: [["M", 0, 0], ["L", 1, 0], ["L", 0.5, 1], ["Z"]], width: tip * 1.2, height: tip * 1.3, fill: INK }), Spacer({ minLength: 0 })));
 };
 
-const main = o => Button({ action: "start" }, HStack({ spacing: 6, height: 40, padding: { horizontal: 16 }, background: GOLD, clip: "capsule", ...o },
-  Icon("play", { font: 17, style: "fill", color: "#0A2C21" }), t("เริ่มเซสชัน", 15, "semibold", { color: "#0A2C21", padding: { trailing: 4 } })));
-const outline = { border: { color: { color: INK, opacity: 0.35 }, width: 1 }, clip: "capsule" };
+const main = o => Button({ action: "start" }, HStack({ spacing: 6, height: 40, padding: { horizontal: 16 }, background: BLUE, clip: "capsule", ...o },
+  Icon("play", { font: 17, style: "fill", color: "#FFFFFF" }), t("เริ่มเซสชัน", 15, "semibold", { color: "#FFFFFF", padding: { trailing: 4 } })));
+const outline = { background: P("#FFFFFF", "#FFFFFF33"), border: { color: P("#1C1C1E2E", "#FFFFFF59"), width: 1 }, clip: "capsule" };
 const undo = h => Button({ action: "undo" }, Icon("arrow-bend-up-left", { label: "ยกเลิกเซสชันนี้", font: 17, color: INK, width: h, height: h, ...outline }));
 const earlier = (i, ctx, h) => Button({ action: "earlier", hidden: i.end - ctx.now <= STEP }, t("เร็วขึ้น 15 นาที", 13, "semibold", { height: h, padding: { horizontal: 12 }, ...outline }));
 const controls = (i, ctx, h = 40) => HStack({ spacing: 8, height: h, margin: { leading: -4 } }, i.on ? [earlier(i, ctx, h), undo(h)] : main({ height: h }));
@@ -58,12 +62,12 @@ const resetLine = (i, font = 15) => soft(i.on ? "รีเซ็ต " + i.clock(
 const week = (i, h) => {
   const days = weekOf(i.today, 1), max = Math.max(4, ...days.map(d => i.counts[d] || 0)), sum = days.reduce((s, d) => s + (i.counts[d] || 0), 0);
   return VStack({ align: "leading", spacing: 12, maxWidth: "infinity" },
-    HStack({ spacing: 8 }, t("สัปดาห์นี้", 17, "semibold", { maxWidth: "infinity", frameAlign: "leading" }), t(sum + " ครั้ง", 15, "semibold", { color: GOLD })),
+    HStack({ spacing: 8 }, t("สัปดาห์นี้", 17, "semibold", { maxWidth: "infinity", frameAlign: "leading" }), t(sum + " ครั้ง", 15, "semibold", { color: TINT })),
     HStack({ spacing: 0, align: "bottom" }, days.map(d => {
       const v = i.counts[d] || 0, now = d === i.today;
       return VStack({ spacing: 4, maxWidth: "infinity" },
         VStack({ spacing: 4, height: h + 20, frameAlign: "bottom" }, v ? t(v, 13, "semibold", { height: 16 }) : null,
-          Capsule({ fill: v || now ? GOLD : { color: INK, opacity: 0.25 }, width: 16, height: Math.max(16, v / max * h) })),
+          Capsule({ fill: v || now ? TINT : { color: INK, opacity: 0.25 }, width: 16, height: Math.max(16, v / max * h) })),
         t(WEEKDAYS[partsOf(d).weekday], 13, now ? "bold" : "regular", { height: 18, opacity: now ? 1 : 0.78, label: "วัน" + DAYNAMES[partsOf(d).weekday] + " " + v + " ครั้ง" }));
     })));
 };
@@ -96,7 +100,7 @@ widget = {
   relevantNow(ctx) { const { last, end } = info(ctx); return !!last && ctx.now >= end - 2 * STEP && ctx.now < end + STEP; },
   render(ctx) {
     const i = info(ctx), f = ctx.family, gap = Spacer({ minLength: 0 });
-    const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: GOLD, color: INK, design: "rounded", padding: 4, ...FULL };
+    const root = { containerBackground: { linear: GROUND, from: "topLeading", to: "bottomTrailing" }, tint: TINT, color: INK, padding: 4, ...FULL };
     const count = "วันนี้ " + i.n + " ครั้ง";
     if (f === "small") return VStack({ ...root, align: "leading", spacing: 0 },
       HStack({ spacing: 4, align: "top" }, VStack({ align: "leading", spacing: 6, maxWidth: "infinity", frameAlign: "leading" }, t("Claude", 15, "semibold"), soft(i.on ? "ถึง " + i.clock(i.end) : "รอบ 5 ชม.", 13, { minScale: 0.8 })), wheel(40, i)),
